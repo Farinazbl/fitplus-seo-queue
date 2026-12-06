@@ -31,6 +31,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Apply hooks
+        run: node tools/apply_hooks.mjs
+
       - name: Check connection (read-only)
         if: ${{ inputs.mode == 'check' }}
         continue-on-error: true
@@ -54,7 +57,7 @@ jobs:
         run: |
           git config user.name "FitPlus Carousel Bot"
           git config user.email "carousel-bot@fitplusapp.com"
-          git add carousel/plan carousel/state.json carousel/check.json || true
+          git add plan/plan.json carousel/plan carousel/state.json carousel/check.json || true
           git commit -m "carousel: render" || echo "nothing to commit"
           git pull --rebase origin main && git push || true
 
