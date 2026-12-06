@@ -1,9 +1,9 @@
 // FitPlus carousel autopilot: pick next plan item -> render 7 JPEG slides -> publish via Composio.
 //
 // Usage (repo root):
-//   node tools/carousel_auto.mjs render [--n 57]   # pick + render previews, sets state.pending
-//   node tools/carousel_auto.mjs publish            # publish state.pending (only if state.enabled)
-//   node tools/carousel_auto.mjs check              # read-only Composio/Instagram connection test
+//   node tools/carousel_auto.mjs render [--n 57] [--force]   # pick + render previews, sets state.pending
+//   node tools/carousel_auto.mjs publish                      # publish state.pending (only if state.enabled)
+//   node tools/carousel_auto.mjs check                        # read-only Composio/Instagram connection test
 //
 // Never prints COMPOSIO_API_KEY. Publishing only happens when carousel/state.json has "enabled": true.
 
@@ -66,6 +66,7 @@ function pickItem(plan, st, forcedN) {
 
 // ---------- rendering ----------
 function splitTitle(t) {
+  if (t.includes('|')) { const [a, b] = t.split('|'); return [a.trim(), b.trim()]; }
   if (t.includes('؛')) { const [a, b] = t.split('؛'); return [a.trim(), b.trim()]; }
   const w = t.trim().split(/\s+/);
   if (w.length < 2) return [t, ''];
@@ -99,6 +100,8 @@ body{font-family:'YB','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-weight
 
 function coverHtml(it, bg) {
   const [a, b] = splitTitle(it.title);
+  const tl = Math.max(a.length, b.length);
+  const tfs = tl > 24 ? 84 : tl > 18 ? 96 : tl > 13 ? 108 : 120;
   return `<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><style>${cssBlock()}
 .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 26%,rgba(18,12,94,.55) 42%,rgba(18,12,94,.94) 54%,#120c5e 66%)}
 .acc{position:absolute;right:56px;top:664px;width:84px;height:8px;border-radius:4px;background:#C8F03C}
@@ -112,7 +115,7 @@ function coverHtml(it, bg) {
 </style><body><div class="bg" style="background-image:url('${url(bg)}')"></div><div class="shadetop"></div><div class="ov"></div>
 <div class="chip chipc">${esc(CHIP[it.cat] || 'فیت‌پلاس')}</div>
 <div class="acc"></div>
-<div class="title"><div>${esc(a)}</div>${b ? `<div class="lime">${esc(b)}</div>` : ''}</div>
+<div class="title" style="font-size:${tfs}px"><div>${esc(a)}</div>${b ? `<div class="lime">${esc(b)}</div>` : ''}</div>
 <div class="sub">ورق بزن؛ همه‌ی نکته‌ها را ببین 👉</div>
 <div class="band"><img src="${url('tools/logo-white.png')}"><div class="l1">فیت‌پلاس، برنامه ورزشی اختصاصی</div><div class="l2">دانلود از لینک بایو</div></div>
 </body></html>`;
