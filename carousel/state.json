@@ -2,8 +2,13 @@
   "enabled": true,
   "skip_before": "2026-12-06T20:00:00+03:30",
   "max_late_hours": 36,
-  "published": {},
+  "published": {
+    "55": {
+      "ig_media_id": "18108298922159473",
+      "at": "2026-12-06T17:33:46.702Z"
+    }
+  },
   "skipped": [],
-  "pending": 55,
+  "pending": null,
   "last_render": "2026-12-06T17:33:03.743Z"
 }
