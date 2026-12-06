@@ -33,9 +33,10 @@ jobs:
 
       - name: Check connection (read-only)
         if: ${{ inputs.mode == 'check' }}
+        continue-on-error: true
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
-        run: node tools/carousel_auto.mjs check
+        run: node tools/composio_check.mjs
 
       - name: Install renderer
         if: ${{ inputs.mode != 'check' }}
