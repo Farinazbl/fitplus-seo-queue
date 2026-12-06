@@ -1,9 +1,8 @@
 {
-  "enabled": false,
+  "enabled": true,
   "skip_before": "2026-12-06T20:00:00+03:30",
   "max_late_hours": 36,
   "published": {},
   "skipped": [],
-  "pending": 57,
-  "last_render": "2026-12-06T13:22:35.206Z"
+  "pending": null
 }
