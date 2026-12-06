@@ -1,0 +1,71 @@
+name: FitPlus carousel autopost
+
+on:
+  schedule:
+    # Tehran (UTC+3:30): 16:00 and 20:00  ->  12:30 and 16:30 UTC
+    - cron: '30 12 * * *'
+    - cron: '30 16 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto (render + publish if enabled) | check (read-only Composio/Instagram test)'
+        default: 'auto'
+      n:
+        description: 'force plan item number (optional, preview/publish that item)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carousel
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check connection (read-only)
+        if: ${{ inputs.mode == 'check' }}
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: node tools/carousel_auto.mjs check
+
+      - name: Install renderer
+        if: ${{ inputs.mode != 'check' }}
+        run: |
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-color-emoji
+
+      - name: Render next carousel
+        if: ${{ inputs.mode != 'check' }}
+        run: |
+          if [ -n "${{ inputs.n }}" ]; then node tools/carousel_auto.mjs render --n "${{ inputs.n }}"; else node tools/carousel_auto.mjs render; fi
+
+      - name: Commit slides
+        run: |
+          git config user.name "FitPlus Carousel Bot"
+          git config user.email "carousel-bot@fitplusapp.com"
+          git add carousel/plan carousel/state.json carousel/check.json || true
+          git commit -m "carousel: render" || echo "nothing to commit"
+          git pull --rebase origin main && git push || true
+
+      - name: Publish (only if state.enabled = true)
+        if: ${{ inputs.mode != 'check' }}
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: node tools/carousel_auto.mjs publish
+
+      - name: Commit state
+        if: always()
+        run: |
+          git add carousel/state.json || true
+          git commit -m "carousel: state" || echo "nothing to commit"
+          git pull --rebase origin main && git push || true
