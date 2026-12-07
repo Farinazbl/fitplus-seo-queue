@@ -2,9 +2,10 @@ name: FitPlus carousel autopost
 
 on:
   schedule:
-    # Tehran (UTC+3:30): 16:00 and 20:00  ->  12:30 and 16:30 UTC
-    - cron: '30 12 * * *'
-    - cron: '30 16 * * *'
+    # Tehran (UTC+3:30): every 30 min from 15:30 to 22:30  ->  12:00-18:59 UTC.
+    # An item is picked only when it is due (item time <= now+15min) and not yet published,
+    # so extra runs are harmless and a missed/late cron is retried 30 min later.
+    - cron: '*/30 12-18 * * *'
   workflow_dispatch:
     inputs:
       mode:
