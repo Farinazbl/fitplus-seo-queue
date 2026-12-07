@@ -44,7 +44,7 @@ function libraryBgs(n) {
 function backgroundsFor(it) {
   const c = customBgs(it.n);
   if (c.length) return c;
-  if (it.cat === 'm') return libraryBgs(it.n);
+  if (it.cat === 'm' && process.env.ALLOW_LIBRARY === '1') return libraryBgs(it.n);
   return []; // recipe / nutrition items need topic-matched images in carousel/bg/<n>/
 }
 
